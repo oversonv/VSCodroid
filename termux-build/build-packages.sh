@@ -13,6 +13,12 @@ if [ $# -gt 0 ]; then
 else
   cp "$OUT_DIR/closure.txt" "$OUT_DIR/requested.txt"
 fi
-cd "$TERMUX_PACKAGES_DIR"
-TERMUX_DOCKER_EXEC_EXTRA_ARGS="--env HOME=/home/builder --env USER=builder --env TERMUX_TOPDIR=/home/builder/.termux-build" TERMUX_APP_PACKAGE="$TERMUX_APP_PACKAGE" ./scripts/run-docker.sh ./build-package.sh -a "$TERMUX_ARCH" -o "$OUT_DIR" $(cat "$OUT_DIR/requested.txt") || { echo "ERROR: package build failed; see Docker output above" >&2; exit 1; }
+cp "$OUT_DIR/requested.txt" "$TERMUX_PACKAGES_DIR/requested.txt" || { echo "ERROR: failed to stage requested package list" >&2; exit 1; }
+command -v docker > /dev/null 2>&1 || { echo "ERROR: docker is required (see MIGRATION/SOURCES.md)" >&2; exit 1; }
+docker run --rm \
+  --volume "$TERMUX_PACKAGES_DIR:/home/builder/termux-packages" \
+  --volume "$OUT_DIR:/output" \
+  ghcr.io/termux/package-builder \
+  bash -c 'cd /home/builder/termux-packages && HOME=/home/builder TERMUX_TOPDIR=/home/builder/.termux-build ./build-package.sh -a "$0" -o /output $(cat requested.txt)' "$TERMUX_ARCH" \
+  || { echo "ERROR: package build failed; see Docker output above" >&2; exit 1; }
 echo "Built packages are in $OUT_DIR"
