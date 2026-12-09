@@ -23,10 +23,15 @@ jobs:
           persist-credentials: false
 
       - name: Check debug keystore secrets
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEYALIAS: ${{ secrets.DEBUG_KEYALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
         run: |
           missing=0
           for name in DEBUG_KEYSTORE_B64 DEBUG_KEYSTORE_PASSWORD DEBUG_KEYALIAS DEBUG_KEY_PASSWORD; do
-            eval "value=\${{ secrets.${name} }}"
+            eval "value=\$$name"
             if [ -z "$value" ]; then echo "ERROR: repository secret ${name} is not set (run the 'Generate debug keystore' workflow first)" >&2; missing=1; fi
           done
           [ "$missing" -eq 0 ] || exit 1
