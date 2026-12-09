@@ -126,7 +126,7 @@ android/app/src/main/kotlin/com/vscodroid/setup/BundledExtensionPlanner.kt,kotli
 android/app/src/main/kotlin/com/vscodroid/setup/FirstRunExtensionInstaller.kt,kotlin-setup,KEEP,android/app/src/main/kotlin/com/vscodroid/setup/FirstRunExtensionInstaller.kt,DONE
 android/app/src/main/kotlin/com/vscodroid/setup/FirstRunSetup.kt,kotlin-setup,REWRITE,android/app/src/main/kotlin/com/vscodroid/setup/FirstRunSetup.kt,DONE
 android/app/src/main/kotlin/com/vscodroid/setup/FirstRunShellConfig.kt,kotlin-setup,REWRITE,android/app/src/main/kotlin/com/vscodroid/setup/FirstRunShellConfig.kt,TODO
-android/app/src/main/kotlin/com/vscodroid/setup/LegacyShellBlocks.kt,kotlin-setup,DELETE,,DONE
+android/app/src/main/kotlin/com/vscodroid/setup/LegacyShellBlocks.kt,kotlin-setup,KEEP,android/app/src/main/kotlin/com/vscodroid/setup/LegacyShellBlocks.kt,DONE
 android/app/src/main/kotlin/com/vscodroid/setup/SetupFileIo.kt,kotlin-setup,KEEP,android/app/src/main/kotlin/com/vscodroid/setup/SetupFileIo.kt,DONE
 android/app/src/main/kotlin/com/vscodroid/setup/SetupSettingsMigrator.kt,kotlin-setup,KEEP,android/app/src/main/kotlin/com/vscodroid/setup/SetupSettingsMigrator.kt,DONE
 android/app/src/main/kotlin/com/vscodroid/setup/ToolchainCardState.kt,kotlin-setup,REWRITE,android/app/src/main/kotlin/com/vscodroid/setup/ToolchainCardState.kt,TODO

@@ -4,7 +4,6 @@
 .github/workflows/release.yml
 .github/workflows/self-check-node-compat.yml
 android/app/src/androidTest/kotlin/com/vscodroid/termux/TermuxIntentOnDeviceTest.kt
-android/app/src/main/kotlin/com/vscodroid/setup/LegacyShellBlocks.kt
 android/app/src/main/kotlin/com/vscodroid/termux/TermuxCommand.kt
 android/app/src/main/kotlin/com/vscodroid/termux/TermuxResult.kt
 android/app/src/main/kotlin/com/vscodroid/termux/TermuxResultReceiver.kt
