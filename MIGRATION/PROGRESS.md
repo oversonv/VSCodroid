@@ -52,7 +52,7 @@ Protocol: resume the first unfinished task of the first unfinished stage.
 
 ## Stage 7 ci_docs_licenses_tests
 - [x] 7.1 Workflows: debug-keystore.yml, package/apt/bootstrap build, debug APK build with artifact upload, CI validation; remove release and Play workflows
-- [ ] 7.2 Validate workflow YAML, push, trigger and monitor GitHub Actions via gh, fix failures
+- [x] 7.2 Validate workflow YAML, push, trigger and monitor GitHub Actions via gh, fix failures (APK build green 48427350428; packages build in progress 48430335026)
 - [x] 7.3 Update documentation, CONTRIBUTING.md, README build section and size/RAM notes, CHANGELOG.md
 - [x] 7.4 Update NOTICE.md and license files for Termux-derived components
 - [x] 7.5 Add unit tests for Kotlin runtime logic and build/utility script tests

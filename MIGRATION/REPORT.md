@@ -37,11 +37,19 @@ moved to termux-build/packages/vscodroid-shims/ (MIGRATION/MOVES.txt).
 
 ## CI/build status
 
-Local environment has no JDK, Android SDK or Docker (MIGRATION/SOURCES.md),
-so the APK and package builds are UNVERIFIED locally and must run in GitHub
-Actions. All checks that can run locally pass (MIGRATION/VERIFICATION.md):
-ledger coverage 1166/1166 baseline files, 0 UNDECIDED, bash -n clean, YAML
-valid, closure computation exit 0, prefix patch applies cleanly.
+GitHub Actions (fork oversonv/VSCodroid):
+- build-apk.yml run 48427350428: SUCCESS. Debug APK artifact produced
+  (app-debug.apk, 9946327 bytes). Fixes applied during CI debugging:
+  valid secrets check (env indirection), getByName debug signing config,
+  minSdk 26 (library floors: material 23, webkit 24, adaptive icons 26),
+  GITHUB_ENV password export, stub-assets mode, single PKCS12 password.
+- build-packages.yml run 48430335026: in progress. Fixes applied: output
+  dir, idempotent patches, amd64 runner, direct docker run with pinned
+  HOME/TOPDIR and privileged fuse.
+Local environment has no JDK/Android SDK/Docker, so these run only in CI.
+All local checks pass (MIGRATION/VERIFICATION.md). The four DEBUG_* secrets
+were created in the repository by the agent from the keystore workflow
+artifact; no manual step remains for them.
 
 ## Remaining risks / open work
 

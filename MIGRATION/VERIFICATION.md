@@ -23,7 +23,7 @@ no Docker, no Android SDK locally — see MIGRATION/SOURCES.md).
 ## UNVERIFIED items (exact command and expected result)
 
 1. APK build: `gh workflow run build-apk.yml --ref bionic-migration && gh run watch` — expected success and debug APK artifact. Requires DEBUG_* secrets (see BUILD_FOR_AGENT step 1).
-2. Package/bootstrap build: `gh workflow run build-packages.yml --ref bionic-migration` — expected .deb artifacts + bootstrap-aarch64.zip; closure diff empty.
+2. Package/bootstrap build: run 48430335026 in progress at time of writing (direct docker run, privileged fuse, HOME/TOPDIR pinned in container). Expected .deb artifacts + bootstrap-aarch64.zip; closure diff empty. Previous failures fixed: output dir, patch idempotency, amd64-only builder image, container HOME, /dev/fuse.
 3. Kotlin unit tests: `./gradlew testDebugUnitTest` in CI — expected pass after ToolchainManager apt rewrite (54 TODO ledger rows).
 4. Bootstrap extraction + first server start on device/emulator: install debug APK, expected files/usr/bin/bash present, editor loads.
 5. wheelhouse rebuild for own prefix (psutil/cryptography/cffi) — expected new sha256 pins in wheelhouse.json.
