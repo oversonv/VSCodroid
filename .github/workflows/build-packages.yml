@@ -33,6 +33,7 @@ jobs:
 
       - name: Compute dependency closure
         run: |
+          mkdir -p .build/output
           python3 termux-build/compute-closure.py .build/termux-packages termux-build/packages-seed.txt > .build/output/closure.txt
           diff -u termux-build/packages.txt .build/output/closure.txt || { echo "ERROR: closure drifted from termux-build/packages.txt; recompute and commit" >&2; exit 1; }
 
