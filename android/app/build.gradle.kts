@@ -145,7 +145,7 @@ android {
         ?.let { ndkVersion = it }
 
     signingConfigs {
-        create("debug") {
+        getByName("debug") {
             storeFile = file(
                 providers.environmentVariable("DEBUG_KEYSTORE_PATH").orNull
                     ?: providers.gradleProperty("debugKeystorePath").orNull
