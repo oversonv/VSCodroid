@@ -14,5 +14,5 @@ else
   cp "$OUT_DIR/closure.txt" "$OUT_DIR/requested.txt"
 fi
 cd "$TERMUX_PACKAGES_DIR"
-TERMUX_APP_PACKAGE="$TERMUX_APP_PACKAGE" ./scripts/run-docker.sh ./build-package.sh -a "$TERMUX_ARCH" -o "$OUT_DIR" $(cat "$OUT_DIR/requested.txt") || { echo "ERROR: package build failed; see Docker output above" >&2; exit 1; }
+TERMUX_DOCKER_EXEC_EXTRA_ARGS="--env HOME=/home/builder --env USER=builder" TERMUX_APP_PACKAGE="$TERMUX_APP_PACKAGE" ./scripts/run-docker.sh ./build-package.sh -a "$TERMUX_ARCH" -o "$OUT_DIR" $(cat "$OUT_DIR/requested.txt") || { echo "ERROR: package build failed; see Docker output above" >&2; exit 1; }
 echo "Built packages are in $OUT_DIR"
