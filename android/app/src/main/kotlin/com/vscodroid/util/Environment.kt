@@ -32,17 +32,11 @@ object Environment {
         // not the only path. `terminal.integrated.profiles.linux` is read; see
         // createDefaultSettings() in FirstRunSetup for why `linux` is the suffix
         // the workbench looks up on Android.
-        val shell = if (File("$nativeLibDir/libbash.so").exists())
-            getTerminalShellPath(context)
-        else
-            "/system/bin/sh"
+        val shell = getTerminalShellPath(context)
 
         // Use xterm-256color for bundled bash (full PTY via node-pty native).
         // Fallback to dumb terminal for system shell (basic compatibility).
-        val term = if (File("$nativeLibDir/libbash.so").exists())
-            "xterm-256color"
-        else
-            "dumb"
+        val term = "xterm-256color"
 
         // Merge toolchain env vars (JAVA_HOME, RUBYLIB, etc.). Read here once,
         // at server start, and that is all a non-bash child ever inherits from
@@ -73,7 +67,7 @@ object Environment {
         // and cost one failed lookup per command. It now always carries at least
         // the browser opener, which is a command the editor needs whether or not
         // a toolchain was ever installed.
-        val basePath = "$nativeLibDir:${getTrampolineBinDir(context)}:$filesDir/usr/bin"
+        val basePath = "$filesDir/usr/bin"
         val path = if (extraPath != null)
             "$basePath:$extraPath:/system/bin"
         else
@@ -92,7 +86,7 @@ object Environment {
         val platformFixPath = "$filesDir/server/platform-fix.js"
         val nodeOptions = "--require=$platformFixPath"
 
-        // The Termux tmux searches "$TMUX_TMPDIR:/data/data/com.termux/files/usr/var/run"
+        // The Termux tmux searches "$TMUX_TMPDIR:<other-app-prefix>/var/run"
         // for its socket. That second path belongs to Termux's sandbox, not ours, so
         // without the variable every session dies with "no suitable socket path".
         val tmpDir = "$cacheDir/tmp"
@@ -108,7 +102,8 @@ object Environment {
             "TMPDIR" to tmpDir,
             "TMUX_TMPDIR" to tmpDir,
             "PATH" to path,
-            "LD_LIBRARY_PATH" to "$nativeLibDir:$filesDir/usr/lib",
+            "LD_LIBRARY_PATH" to "$filesDir/usr/lib",
+            "LD_PRELOAD" to "$filesDir/usr/lib/libtermux-exec-ld-preload.so",
             // What the exec interceptor reads to tell the app's own paths from
             // the system's, once something preloads it (see
             // [getExecPreloadPath]): a terminal, or a program under the data
@@ -169,7 +164,6 @@ object Environment {
             // its readers are not shells: a direct execve from an extension,
             // mksh running a make recipe, or a "type": "process" task. See
             // [getExecTablePath] for why it is exported rather than compiled in.
-            "VSCODROID_EXEC_TABLE" to getExecTablePath(context),
             "TERM" to term,
             "TERMINFO" to "$filesDir/usr/share/terminfo",
             "LANG" to "en_US.UTF-8",
@@ -258,7 +252,7 @@ object Environment {
             "SSL_CERT_DIR" to "$filesDir/usr/etc/tls",
             // The configuration file libcrypto loads at start, named here
             // because the default is Termux's. The bundled libcrypto carries
-            // OPENSSLDIR /data/data/com.termux/files/usr/etc/tls compiled in,
+            // OPENSSLDIR under the old Termux app prefix compiled in,
             // so with nothing said it opens that directory's openssl.cnf in
             // every process. On a device without Termux that open fails with
             // ENOENT, which OpenSSL ignores, and nobody noticed. On a device
@@ -266,7 +260,7 @@ object Environment {
             // another app, the open fails with EACCES, and Node treats any
             // error but a missing file as fatal: "OpenSSL configuration
             // error: ... BIO_new_file:Permission denied ... calling
-            // fopen(/data/data/com.termux/files/usr/etc/tls/openssl.cnf)"
+            // fopen(<old-prefix>/etc/tls/openssl.cnf)"
             // before main(), on all six attempts, and the server-gave-up page
             // is what the user sees (issue #447, the reporter's own
             // server.log). The file this names is written on every launch by
@@ -352,7 +346,7 @@ object Environment {
     }
 
     fun getNodePath(context: Context): String =
-        "${context.applicationInfo.nativeLibraryDir}/libnode.so"
+        "${context.filesDir}/usr/bin/node"
 
     fun getServerScript(context: Context): String =
         "${context.filesDir}/server/server.js"
@@ -645,7 +639,7 @@ object Environment {
      * (`FirstRunSetup.createNpmWrappers`), because it wants the `.so` knowingly.
      */
     fun getBashPath(context: Context): String =
-        "${context.applicationInfo.nativeLibraryDir}/libbash.so"
+        "${context.filesDir}/usr/bin/bash"
 
     /**
      * The shell to name in the terminal profile: the maintained symlink, never
@@ -665,7 +659,7 @@ object Environment {
      * `assets/` and to filesDir, so the extraction and [getExecPreloadPath] name
      * one file.
      */
-    const val EXEC_PRELOAD_ASSET = "usr/lib/libtermux-exec.so"
+    const val EXEC_PRELOAD_ASSET = "usr/lib/libtermux-exec-ld-preload.so"
 
     /** [EXEC_PRELOAD_ASSET]'s neighbour: the same string in the asset tree and in filesDir. */
     const val SELF_EXE_PRELOAD_ASSET = "usr/lib/libselfexe.so"
@@ -716,7 +710,7 @@ object Environment {
         "${context.filesDir}/$SELF_EXE_PRELOAD_ASSET"
 
     fun getGitPath(context: Context): String =
-        "${context.applicationInfo.nativeLibraryDir}/libgit.so"
+        "${context.filesDir}/usr/bin/git"
 
     /**
      * What `claudeCode.claudeProcessWrapper` names, and what starts the CLI.

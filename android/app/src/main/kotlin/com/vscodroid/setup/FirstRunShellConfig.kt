@@ -15,7 +15,7 @@ import java.nio.file.Files
  * Writes the OpenSSL configuration file `OPENSSL_CONF` names.
  *
  * The bundled libcrypto is Termux's build, and with no `OPENSSL_CONF` it
- * opens `/data/data/com.termux/files/usr/etc/tls/openssl.cnf`, the path
+ * opens `<old-prefix>/etc/tls/openssl.cnf`, the path
  * compiled into it. That is harmless on a device without Termux, where the
  * open fails with ENOENT and OpenSSL carries on. It is fatal on a device
  * where Termux has run: the directory belongs to another app, the open
@@ -45,7 +45,7 @@ internal fun FirstRunSetup.setupOpensslConfigImpl() {
  * Builds the single-file CA bundle git's curl insists on having.
  *
  * The bundled libcurl comes from Termux and carries Termux's compiled-in
- * bundle path, /data/data/com.termux/files/usr/etc/tls/cert.pem, which does
+ * bundle path, <old-prefix>/etc/tls/cert.pem, which does
  * not exist in this sandbox. Every HTTPS request therefore died with "error
  * adding trust anchors from file", before any certificate was checked.
  *
@@ -606,7 +606,7 @@ internal fun FirstRunSetup.setupSshDefaultsImpl() {
  * The guardless half of [setupSshDefaults], as [writeBashrc] is of [createBashrc].
  *
  * Absolute paths, from [Environment.sshDefaults], because Termux openssh resolves ~ to its compiled-in
- * prefix (/data/data/com.termux/...), not $HOME.
+ * prefix (the old Termux app prefix), not $HOME.
  */
 internal fun FirstRunSetup.writeSshConfig(): Boolean {
     val sshConfig = File(context.filesDir, "home/.ssh/config")
@@ -1856,7 +1856,7 @@ function $command {
  * `ssh`, `scp` and `sftp` in a shell, reading the config [setupSshDefaults] writes.
  *
  * The bundled OpenSSH is Termux's, and it finds the user's files through the
- * home directory its build compiled in, `/data/data/com.termux/files/home`, not
+ * home directory its build compiled in, the old Termux app home, not
  * through `$HOME`. Run bare they therefore never read `~/.ssh/config`, so a host
  * alias in it is "Could not resolve hostname"; they look for `~/.ssh/id_ed25519`
  * where no key is, so key authentication is never tried; and they cannot save

@@ -202,14 +202,29 @@ flowchart TD
 | **Core (Base APK)**          | Node.js, npm, Python 3, Git, Bash, SSH, tmux, make, ripgrep | Available immediately                                    |
 | **Toolchains (Asset Packs)** | Ruby, Java 25, C/C++, Codex                                 | Select in Language Picker, or on the Toolchains screen for Codex: Play Asset Delivery, or direct download on sideloaded installs |
 
-## 🔨 Building from Source
+## Building from Source
+
+This fork (`com.vscodroid.bionic`) builds its entire native userland from
+termux-packages for its own prefix. See `MIGRATION/BUILD_FOR_AGENT.md` for the
+ordered, no-context-required build procedure and `termux-build/README.md` for
+the package pipeline. Short version:
+
+1. Run the "Generate debug keystore" workflow and create the four
+   `DEBUG_*` repository secrets it lists.
+2. Run the "Build packages and bootstrap" workflow to produce the aarch64
+   packages, signed apt repository and `bootstrap-aarch64.zip`.
+3. Run the "Build debug APK" workflow; it uploads the debug APK artifact.
+
+The old `scripts/download-*.sh` pipeline and Play Asset Delivery toolchain
+packs are removed. Size and RAM figures for this build are UNVERIFIED until a
+device run is recorded (see `MIGRATION/VERIFICATION.md`).
 
 ### Prerequisites
 
 - **Android Studio** with Android API 37 SDK installed.
 - **Android NDK** r27+ (for cross-compiling the native addons).
 - **CMake** (on PATH, or the Android SDK's `cmake` package; builds libzmq for the Jupyter extension's addon).
-- **Python** 3.x (used by the download and verification scripts).
+- **Python** 3.x (used by the verification scripts).
 - **Git**.
 
 You do **not** build VS Code locally: the server tree is built once per VS Code version by a

@@ -1,3 +1,11 @@
+# Contributing to VSCodroid Bionic
+
+The bionic fork (com.vscodroid.bionic) builds its native userland from
+termux-packages for its own prefix. Start with `MIGRATION/BUILD_FOR_AGENT.md`
+(ordered build procedure, secrets, CI) and `termux-build/README.md` (package
+pipeline). The download-script pipeline described in older sections of this
+file is removed; `MIGRATION/ARCH_CURRENT.md` documents it as history.
+
 # Contributing to VSCodroid
 
 Thank you for your interest in contributing to VSCodroid. This guide covers everything you need to set up a development environment, build the app, test on device, and submit changes.

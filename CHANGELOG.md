@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - VSCodroid Bionic migration
+
+- Native userland rebuilt as bionic aarch64 packages for prefix com.vscodroid.bionic (termux-build/).
+- Own signed apt repository and generated bootstrap replace per-tool download scripts, glibc shim and exec trampoline.
+- Application id com.vscodroid.bionic installs side by side with com.vscodroid; debug signing only, no Play Asset Delivery.
+
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

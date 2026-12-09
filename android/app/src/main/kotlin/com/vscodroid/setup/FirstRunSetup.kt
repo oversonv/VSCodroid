@@ -357,6 +357,9 @@ class FirstRunSetup(
             .sumOf { sweepStrayTempsUnder(it) }
 
     private suspend fun runSetupLocked(): SetupResult = withContext(Dispatchers.IO) {
+        if (!BootstrapInstaller.installIfNeeded(context)) {
+            Logger.w(tag, "Bootstrap not installed from assets; continuing with extracted asset tree")
+        }
         val previousVersionCode = getPreviousVersionCode()
         val currentVersionCode = getCurrentVersionCode()
         val isUpgrade = previousVersionCode > 0

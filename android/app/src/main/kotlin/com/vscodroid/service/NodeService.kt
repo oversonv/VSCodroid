@@ -1431,7 +1431,7 @@ class NodeService : Service() {
 
     companion object {
         /** Intent action to gracefully stop the server and this service. */
-        const val ACTION_STOP = "com.vscodroid.action.STOP_SERVER"
+        const val ACTION_STOP = "com.vscodroid.bionic.action.STOP_SERVER"
 
         /**
          * Hold the process while first-run setup writes, without starting a server.
@@ -1450,7 +1450,7 @@ class NodeService : Service() {
          * that wrong is silent and total: the editor would open on a server that
          * was never launched.
          */
-        const val ACTION_HOLD = "com.vscodroid.action.HOLD_FOR_SETUP"
+        const val ACTION_HOLD = "com.vscodroid.bionic.action.HOLD_FOR_SETUP"
 
         /**
          * Release the hold [ACTION_HOLD] took.
@@ -1458,7 +1458,7 @@ class NodeService : Service() {
          * Ends the service when nothing is serving, and is a no-op when something
          * is, because by then the foreground status belongs to the server.
          */
-        const val ACTION_RELEASE_HOLD = "com.vscodroid.action.RELEASE_SETUP_HOLD"
+        const val ACTION_RELEASE_HOLD = "com.vscodroid.bionic.action.RELEASE_SETUP_HOLD"
 
         /** The topic of `status_server_slow_start`, which readiness takes back. */
         const val TOPIC_SLOW_START = "server_slow_start"

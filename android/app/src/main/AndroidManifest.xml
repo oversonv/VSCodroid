@@ -27,18 +27,6 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
-    <!-- Termux's own permission for its RunCommandService. Asked for at runtime,
-         and only from the Run in Termux screen: without it, and without the
-         allow-external-apps property the person sets inside Termux, nothing is
-         sent there. -->
-    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
-
-    <!-- So the Run in Termux screen can tell whether Termux is installed and
-         reach its service: from Android 11 another app is invisible unless named. -->
-    <queries>
-        <package android:name="com.termux" />
-    </queries>
-
     <!-- largeHeap raises the ART heap CAP for this process and nothing else:
          it does not reserve memory and no Kotlin here reads it. On an API 33
          arm64 device with 4 GB of RAM the cap moves from
@@ -66,7 +54,7 @@
 
          The reading to take, with the package the build actually installs
          (debug adds a .debug suffix):
-           adb shell dumpsys meminfo com.vscodroid -d | grep -A4 'App Summary'
+           adb shell dumpsys meminfo com.vscodroid.bionic -d | grep -A4 'App Summary'
          The renderer is a separate process and is not the subject here. -->
     <application
         android:name=".VSCodroidApp"
@@ -177,14 +165,14 @@
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.VSCodroid">
 
-            <!-- Extension callback relay: vscodroid://callback?data=... -->
+            <!-- Extension callback relay: vscodroidbionic://callback?data=... -->
             <!-- Bridges localStorage gap between Chrome (callback.html) and WebView -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="vscodroid" android:host="callback" />
+                <data android:scheme="vscodroidbionic" android:host="callback" />
             </intent-filter>
 
             <!-- No VIEW filter for file:// or content:// here, and that is deliberate.
@@ -210,22 +198,6 @@
             android:exported="false"
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.VSCodroid" />
-
-        <!-- Run in Termux: the one screen a command for Termux is typed and
-             confirmed on. singleTop, so asking for it again while it is up
-             does not stack a second one on it. -->
-        <activity
-            android:name=".TermuxCommandActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.VSCodroid" />
-
-        <!-- Where Termux's answer to a command arrives. Not exported: only the
-             PendingIntent made for one run reaches it. -->
-        <receiver
-            android:name=".termux.TermuxResultReceiver"
-            android:exported="false" />
 
         <!-- Node.js server service: runs the Code - OSS server locally -->
         <service

@@ -145,29 +145,25 @@ android {
         ?.let { ndkVersion = it }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(signingProp("storeFile", "VSCODROID_KEYSTORE_FILE",
-                "${providers.systemProperty("user.home").orNull ?: ""}/vscodroid-release.jks"))
-            storePassword = signingProp("storePassword", "VSCODROID_KEYSTORE_PASSWORD")
-            keyAlias = signingProp("keyAlias", "VSCODROID_KEY_ALIAS", "vscodroid")
-            keyPassword = signingProp("keyPassword", "VSCODROID_KEY_PASSWORD")
+        create("debug") {
+            storeFile = file(
+                providers.environmentVariable("DEBUG_KEYSTORE_PATH").orNull
+                    ?: providers.gradleProperty("debugKeystorePath").orNull
+                    ?: "debug.keystore"
+            )
+            storePassword = providers.environmentVariable("DEBUG_KEYSTORE_PASSWORD").orNull
+                ?: providers.gradleProperty("debugKeystorePassword").orNull
+            keyAlias = providers.environmentVariable("DEBUG_KEYALIAS").orNull
+                ?: providers.gradleProperty("debugKeyAlias").orNull
+            keyPassword = providers.environmentVariable("DEBUG_KEY_PASSWORD").orNull
+                ?: providers.gradleProperty("debugKeyPassword").orNull
         }
     }
 
     defaultConfig {
-        applicationId = "com.vscodroid"
-        minSdk = 29
-        // Held at 36 on purpose, and lint's OldTargetApi is answered rather than
-        // ignored. Targeting 37 blocks local network access by default, so a dev
-        // server running here stops being reachable from another device on the
-        // same Wi-Fi, which is one of the things this app exists to do. Making
-        // that move means declaring ACCESS_LOCAL_NETWORK, requesting it at run
-        // time and handling a refusal; scripts/check-local-network-permission.py
-        // fails the build if the number moves without the permission, so this is
-        // recorded rather than left to be discovered by a user whose friend's
-        // browser simply times out.
-        @Suppress("OldTargetApi")
-        targetSdk = 36
+        applicationId = "com.vscodroid.bionic"
+        minSdk = 21
+targetSdk = 28
         versionCode = 25
         versionName = "1.13.0"
 
@@ -285,7 +281,6 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -304,9 +299,8 @@ android {
             }
         }
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
             // Which of the 2000-odd unit tests actually reach a line, answered by
             // the tooling already in the Android plugin rather than by adding a
             // coverage plugin: this switch makes the debug unit-test task emit
@@ -359,8 +353,6 @@ android {
         }
     }
 
-    // On-demand toolchain asset packs (Play Asset Delivery)
-    assetPacks += listOf(":toolchain_ruby", ":toolchain_java", ":toolchain_cpp", ":toolchain_codex")
 
     bundle {
         language {
@@ -1390,7 +1382,7 @@ val verifyRequiredBinaries = tasks.register("verifyRequiredBinaries") {
 
 // No bundled binary may name a shell it cannot reach.
 //
-// Termux compiles /data/data/com.termux/files/usr/bin/sh into the binaries this
+// Termux compiles its own prefix bin/sh into the binaries this
 // app ships, and that directory belongs to another application. The download
 // scripts rewrite it, but they name their files one by one, which is the shape
 // that misses the next binary added beside them. This asks the directory instead,

@@ -240,6 +240,20 @@ VSCodroid's own bundled extensions (`vscodroid.*`) are covered by this repositor
 
 Many bundled binaries and shared libraries are compiled by the [Termux](https://github.com/termux/termux-packages) project. Termux packages are built from upstream sources and maintain their original licenses. VSCodroid uses Termux's ARM64 builds as a convenience; we do not modify the Termux packaging system itself.
 
+## Bionic fork additions (com.vscodroid.bionic)
+
+The bionic build rebuilds the termux-packages closure for prefix
+`/data/data/com.vscodroid.bionic/files/usr` (see `termux-build/` and
+`MIGRATION/TERMUX_MODEL.md`). Components and licenses in the closure
+(`termux-build/packages.txt`, 97 packages at the pinned commit) keep their
+upstream licenses as recorded by their termux-packages recipes; in
+particular: termux-exec (GPL-3.0, see the termux-exec-package repository),
+termux-tools and termux-core (GPL-3.0), nodejs-lts (MIT), openssl (Apache-2.0),
+bash/git/tmux/make/ripgrep/openssh/python/ruby (their upstream licenses).
+The vscodroid-shims sources in `termux-build/packages/vscodroid-shims/` are
+this project's own MIT-licensed code, derived from the former `scripts/`
+shim sources.
+
 ## Android NDK
 
 The `libc++_shared.so` in `assets/usr/lib` is not the NDK's: it is Termux's `libc++` package, placed by `scripts/download-termux-tools.sh`, and is listed above under the NCSA licence. The NDK is the toolchain the native addons, shims and helpers this repository builds are compiled with.

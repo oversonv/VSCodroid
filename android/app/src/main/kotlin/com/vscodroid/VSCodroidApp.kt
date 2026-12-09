@@ -13,7 +13,7 @@ class VSCodroidApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        WebView.setDataDirectorySuffix("vscodroid")
+        WebView.setDataDirectorySuffix("vscodroid_bionic")
         Logger.init(this)
         CrashReporter.init(this)
 
@@ -54,7 +54,7 @@ class VSCodroidApp : Application() {
     }
 
     companion object {
-        const val NOTIFICATION_CHANNEL_ID = "vscodroid_server"
+        const val NOTIFICATION_CHANNEL_ID = "vscodroid_bionic_server"
         const val NOTIFICATION_ID = 1
     }
 }
