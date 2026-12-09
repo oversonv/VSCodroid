@@ -45,6 +45,9 @@ jobs:
         run: |
           printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > android/debug.keystore
           echo "DEBUG_KEYSTORE_PATH=$PWD/android/debug.keystore" >> "$GITHUB_ENV"
+          echo "DEBUG_KEYSTORE_PASSWORD=$DEBUG_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "DEBUG_KEYALIAS=$DEBUG_KEYALIAS" >> "$GITHUB_ENV"
+          echo "DEBUG_KEY_PASSWORD=$DEBUG_KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
