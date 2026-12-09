@@ -15,7 +15,7 @@ else
 fi
 cp "$OUT_DIR/requested.txt" "$TERMUX_PACKAGES_DIR/requested.txt" || { echo "ERROR: failed to stage requested package list" >&2; exit 1; }
 command -v docker > /dev/null 2>&1 || { echo "ERROR: docker is required (see MIGRATION/SOURCES.md)" >&2; exit 1; }
-docker run --rm \
+docker run --rm --privileged --device /dev/fuse \
   --volume "$TERMUX_PACKAGES_DIR:/home/builder/termux-packages" \
   --volume "$OUT_DIR:/output" \
   ghcr.io/termux/package-builder \
