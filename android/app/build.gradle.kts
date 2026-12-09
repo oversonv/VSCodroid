@@ -162,7 +162,7 @@ android {
 
     defaultConfig {
         applicationId = "com.vscodroid.bionic"
-        minSdk = 24
+        minSdk = 26
 targetSdk = 28
         versionCode = 25
         versionName = "1.13.0"
