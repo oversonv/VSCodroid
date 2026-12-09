@@ -71,6 +71,12 @@ jobs:
           for script in termux-build/*.sh; do bash -n "$script" || { echo "ERROR: syntax failure in $script" >&2; exit 1; }; done
           python3 -m py_compile termux-build/compute-closure.py || { echo "ERROR: compute-closure.py does not compile" >&2; exit 1; }
 
+      - name: Verify debug keystore
+        run: |
+          keytool -list -keystore android/debug.keystore -storepass "$DEBUG_KEYSTORE_PASSWORD" -alias "$DEBUG_KEYALIAS" > /dev/null || { echo "ERROR: store password or alias rejected by keystore" >&2; exit 1; }
+          keytool -certreq -keystore android/debug.keystore -storepass "$DEBUG_KEYSTORE_PASSWORD" -alias "$DEBUG_KEYALIAS" -keypass "$DEBUG_KEY_PASSWORD" -file /tmp/request.csr > /dev/null || { echo "ERROR: key password rejected by keystore" >&2; exit 1; }
+          echo "Keystore verified: store password, alias and key password all accepted."
+
       - name: Assemble debug APK
         working-directory: android
         run: ./gradlew assembleDebug -Pvscodroid.stubAssets=true
