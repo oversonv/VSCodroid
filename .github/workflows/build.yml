@@ -1,10 +1,11 @@
 name: Build
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, full-apk]
 
 # A pull request supersedes its own earlier run. A push to main never does: the
 # group is the commit for a push, so a newer push cannot cancel the run of the
