@@ -45,8 +45,6 @@ scripts/glibc-shim.c
 scripts/package-toolchains.sh
 scripts/patch-bash-system-rc.py
 scripts/patch-default-shell.py
-scripts/patch-js-debug-env.py
-scripts/patch-language-detection.py
 scripts/patch-python-platform.py
 scripts/patch-ssh-program.py
 scripts/patch-sysroot-paths.py

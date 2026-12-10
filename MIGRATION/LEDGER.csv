@@ -950,8 +950,8 @@ scripts/package-assets.sh,script-package,REWRITE,scripts/package-assets.sh,DONE
 scripts/package-toolchains.sh,script-package,DELETE,,DONE
 scripts/patch-bash-system-rc.py,script-patch,DELETE,,DONE
 scripts/patch-default-shell.py,script-patch,DELETE,,DONE
-scripts/patch-js-debug-env.py,script-patch,DELETE,,DONE
-scripts/patch-language-detection.py,script-patch,DELETE,,DONE
+scripts/patch-js-debug-env.py,script-patch,REWRITE,scripts/patch-js-debug-env.py,DONE
+scripts/patch-language-detection.py,script-patch,REWRITE,scripts/patch-language-detection.py,DONE
 scripts/patch-python-platform.py,script-patch,DELETE,,DONE
 scripts/patch-ssh-program.py,script-patch,DELETE,,DONE
 scripts/patch-sysroot-paths.py,script-patch,DELETE,,DONE
