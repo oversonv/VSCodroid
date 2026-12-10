@@ -7,11 +7,11 @@ OUT_DIR="${OUT_DIR:-$PWD/.build/output}"
 mkdir -p "$OUT_DIR"
 [ -d "$TERMUX_PACKAGES_DIR/packages" ] || { echo "ERROR: $TERMUX_PACKAGES_DIR not found; clone termux-packages there (see MIGRATION/SOURCES.md)" >&2; exit 1; }
 bash termux-build/apply-patches.sh || exit 1
-python3 termux-build/compute-closure.py "$TERMUX_PACKAGES_DIR" termux-build/packages-seed.txt > "$OUT_DIR/closure.txt" || { echo "ERROR: dependency closure computation failed" >&2; exit 1; }
+python3 termux-build/compute-closure.py "$TERMUX_PACKAGES_DIR" termux-build/packages-seed.txt "$OUT_DIR/build-list.txt" > "$OUT_DIR/closure.txt" || { echo "ERROR: dependency closure computation failed" >&2; exit 1; }
 if [ $# -gt 0 ]; then
   printf '%s\n' "$@" > "$OUT_DIR/requested.txt"
 else
-  cp "$OUT_DIR/closure.txt" "$OUT_DIR/requested.txt"
+  cp "$OUT_DIR/build-list.txt" "$OUT_DIR/requested.txt"
 fi
 cp "$OUT_DIR/requested.txt" "$TERMUX_PACKAGES_DIR/requested.txt" || { echo "ERROR: failed to stage requested package list" >&2; exit 1; }
 command -v docker > /dev/null 2>&1 || { echo "ERROR: docker is required (see MIGRATION/SOURCES.md)" >&2; exit 1; }

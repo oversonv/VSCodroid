@@ -867,7 +867,7 @@ scripts/build-docs-site.py,script-build,KEEP,scripts/build-docs-site.py,DONE
 scripts/build-exec-trampoline.sh,script-build,DELETE,,DONE
 scripts/build-glibc-shim.sh,script-build,DELETE,,DONE
 scripts/build-move-noreplace.sh,script-build,DELETE,,DONE
-scripts/build-native-addons.sh,script-build,DELETE,,DONE
+scripts/build-native-addons.sh,script-build,REWRITE,scripts/build-native-addons.sh,DONE
 scripts/build-nls-bundles.py,script-build,KEEP,scripts/build-nls-bundles.py,DONE
 scripts/build-selfexe-shim.sh,script-build,DELETE,,DONE
 scripts/build-termux-exec.sh,script-build,DELETE,,DONE
@@ -909,7 +909,7 @@ scripts/check-welcome-claims.py,script-check,KEEP,scripts/check-welcome-claims.p
 scripts/check-wheelhouse-abi.py,script-check,DELETE,,DONE
 scripts/check-workflow-steps.py,script-check,KEEP,scripts/check-workflow-steps.py,DONE
 scripts/claude-launch.c,native-shim-source,MOVE,termux-build/packages/vscodroid-shims/claude-launch.c,DONE
-scripts/cond-clockwait.c,native-shim-source,MOVE,termux-build/packages/vscodroid-shims/cond-clockwait.c,DONE
+scripts/cond-clockwait.c,native-shim-source,KEEP,scripts/cond-clockwait.c,DONE
 scripts/deploy.sh,script-shell,DELETE,,DONE
 scripts/device-launch.sh,script-shell,KEEP,scripts/device-launch.sh,DONE
 scripts/device-test.sh,script-shell,KEEP,scripts/device-test.sh,DONE

@@ -21,7 +21,6 @@ scripts/build-claude-shim.sh
 scripts/build-exec-trampoline.sh
 scripts/build-glibc-shim.sh
 scripts/build-move-noreplace.sh
-scripts/build-native-addons.sh
 scripts/build-selfexe-shim.sh
 scripts/build-termux-exec.sh
 scripts/build-wheelhouse.py

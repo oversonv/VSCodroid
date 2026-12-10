@@ -24,8 +24,8 @@ def subpackages(recipe_dir: Path):
 
 
 def main():
-    if len(sys.argv) != 3:
-        print("usage: compute-closure.py <termux-packages-dir> <seed-list>", file=sys.stderr)
+    if len(sys.argv) < 3:
+        print("usage: compute-closure.py <termux-packages-dir> <seed-list> [build-list-out]", file=sys.stderr)
         return 2
     root = Path(sys.argv[1]).resolve()
     seeds = [line.strip() for line in Path(sys.argv[2]).read_text().splitlines() if line.strip()]
@@ -41,6 +41,7 @@ def main():
         return None
 
     seen = []
+    parents = []
     queue = list(seeds)
     enqueued = set(queue)
     while queue:
@@ -51,12 +52,17 @@ def main():
             return 1
         if name not in seen:
             seen.append(name)
+        if recipe_dir.name not in parents:
+            parents.append(recipe_dir.name)
         for dep in dependencies(recipe_dir / "build.sh"):
             if dep not in enqueued:
                 enqueued.add(dep)
                 queue.append(dep)
     print("\n".join(sorted(seen)))
     print(f"# closure size: {len(seen)}", file=sys.stderr)
+    if len(sys.argv) > 3:
+        Path(sys.argv[3]).write_text("\n".join(sorted(parents)) + "\n", encoding="utf-8")
+        print(f"# build list (parent recipes): {len(parents)}", file=sys.stderr)
     return 0
 
 

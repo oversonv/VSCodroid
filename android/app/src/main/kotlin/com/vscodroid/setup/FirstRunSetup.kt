@@ -683,11 +683,15 @@ class FirstRunSetup(
             if (isUpgrade) pruneDroppedBuiltInExtensions()
 
             reportProgress(context.getString(R.string.setup_step_git), 82)
-            setupGitCore()
+            if (!BootstrapInstaller.isInstalled(context)) {
+                setupGitCore()
+            }
 
             reportProgress(context.getString(R.string.setup_step_symlinks), 85)
-            setupToolSymlinks()
-            setupRipgrepVscodeSymlink()
+            if (!BootstrapInstaller.isInstalled(context)) {
+                setupToolSymlinks()
+                setupRipgrepVscodeSymlink()
+            }
             // Also here, not only in SplashActivity's always-run block: that
             // block runs before this extraction on a fresh install, when the
             // server tree does not exist yet, so the aliases it would build
