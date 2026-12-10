@@ -155,7 +155,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.vscodroid"
+        applicationId = "com.vscodroid.bionic"
         minSdk = 29
         // Held at 36 on purpose, and lint's OldTargetApi is answered rather than
         // ignored. Targeting 37 blocks local network access by default, so a dev
@@ -305,8 +305,6 @@ android {
         }
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
             // Which of the 2000-odd unit tests actually reach a line, answered by
             // the tooling already in the Android plugin rather than by adding a
             // coverage plugin: this switch makes the debug unit-test task emit
