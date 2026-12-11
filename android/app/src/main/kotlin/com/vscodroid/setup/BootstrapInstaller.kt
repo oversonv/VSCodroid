@@ -22,6 +22,16 @@ object BootstrapInstaller {
     fun installIfNeeded(context: Context): Boolean {
         if (isInstalled(context)) return true
         val staging = File(context.filesDir, "usr-staging")
+        return try {
+            installInternal(context, staging)
+        } catch (e: Exception) {
+            staging.deleteRecursively()
+            com.vscodroid.util.Logger.w("BootstrapInstaller", "Bootstrap install failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun installInternal(context: Context, staging: File): Boolean {
         staging.deleteRecursively()
         staging.mkdirs()
         val expectedSha = readExpectedSha(context) ?: return false
@@ -33,11 +43,10 @@ object BootstrapInstaller {
             while (entry != null) {
                 val target = File(staging, entry.name)
                 if (entry.name == "SYMLINKS.txt") {
-                    zip.bufferedReader().useLines { lines ->
-                        for (line in lines) {
-                            val parts = line.split("←")
-                            if (parts.size == 2) symlinks.add(parts[0] to File(staging, parts[1]))
-                        }
+                    val text = zip.readBytes().decodeToString()
+                    for (line in text.lineSequence()) {
+                        val parts = line.split("←")
+                        if (parts.size == 2) symlinks.add(parts[0] to File(staging, parts[1]))
                     }
                 } else if (entry.isDirectory) {
                     target.mkdirs()
