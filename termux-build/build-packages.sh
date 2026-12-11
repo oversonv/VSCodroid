@@ -18,7 +18,8 @@ command -v docker > /dev/null 2>&1 || { echo "ERROR: docker is required (see MIG
 docker run --rm --privileged --device /dev/fuse \
   --volume "$TERMUX_PACKAGES_DIR:/home/builder/termux-packages" \
   --volume "$OUT_DIR:/output" \
+  --volume "$PWD:/src" \
   ghcr.io/termux/package-builder \
-  bash -c 'cd /home/builder/termux-packages && HOME=/home/builder TERMUX_TOPDIR=/home/builder/.termux-build ./build-package.sh -a "$0" -o /output $(cat requested.txt)' "$TERMUX_ARCH" \
+  bash -c 'cd /home/builder/termux-packages && HOME=/home/builder TERMUX_TOPDIR=/home/builder/.termux-build ./build-package.sh -a "$0" -o /output $(cat requested.txt) && PREFIX_PATH="${1#/}" bash /src/termux-build/collect-bootstrap.sh' "$TERMUX_ARCH" "$TERMUX_PREFIX" \
   || { echo "ERROR: package build failed; see Docker output above" >&2; exit 1; }
 echo "Built packages are in $OUT_DIR"
