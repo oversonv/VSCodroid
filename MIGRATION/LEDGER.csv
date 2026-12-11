@@ -923,9 +923,9 @@ scripts/download-npm.sh,script-download,DELETE,,DONE
 scripts/download-python.sh,script-download,DELETE,,DONE
 scripts/download-ruby.sh,script-download,DELETE,,DONE
 scripts/download-termux-tools.sh,script-download,DELETE,,DONE
-scripts/exec-table-row.c,native-shim-source,DELETE,,DONE
-scripts/exec-table-row.h,native-shim-source,DELETE,,DONE
-scripts/exec-trampoline.c,native-shim-source,DELETE,,DONE
+scripts/exec-table-row.c,native-shim-source,REWRITE,scripts/exec-table-row.c,DONE
+scripts/exec-table-row.h,native-shim-source,REWRITE,scripts/exec-table-row.h,DONE
+scripts/exec-trampoline.c,native-shim-source,REWRITE,scripts/exec-trampoline.c,DONE
 scripts/fetch-site-live.py,script-python,KEEP,scripts/fetch-site-live.py,DONE
 scripts/fetch-vscode-oss.sh,script-shell,REWRITE,scripts/fetch-vscode-oss.sh,DONE
 scripts/fixtures/callback-provider.ts,test-fixture,KEEP,scripts/fixtures/callback-provider.ts,DONE

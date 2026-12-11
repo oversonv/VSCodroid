@@ -13,9 +13,10 @@ class VSCodroidApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        WebView.setDataDirectorySuffix("vscodroid_bionic")
         Logger.init(this)
         CrashReporter.init(this)
+        runCatching { WebView.setDataDirectorySuffix("vscodroid_bionic") }
+            .onFailure { Logger.e("VSCodroidApp", "WebView suffix failed", it) }
 
         // Pre-warm: loading the Chromium library is the slowest part of
         // WebView creation (~200-400ms). Creating and immediately destroying

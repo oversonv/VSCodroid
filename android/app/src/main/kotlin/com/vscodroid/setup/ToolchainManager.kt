@@ -45,7 +45,7 @@ import java.util.concurrent.locks.ReentrantLock
 class ToolchainManager(internal val context: Context) {
 
     internal val tag = "ToolchainManager"
-    private val assetPackManager = AssetPackManagerFactory.getInstance(context)
+    private val assetPackManager by lazy { AssetPackManagerFactory.getInstance(context) }
     internal val stateFile = File(context.filesDir, "home/.vscodroid/toolchains.json")
     internal val envFile = File(context.filesDir, "home/.vscodroid/toolchain-env.sh")
 

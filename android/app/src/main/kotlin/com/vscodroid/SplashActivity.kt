@@ -392,8 +392,8 @@ class SplashActivity : AppCompatActivity() {
     private fun repair(what: String, action: () -> Unit) {
         try {
             action()
-        } catch (e: Exception) {
-            Logger.e(tag, "Launch-time refresh of $what failed", e)
+        } catch (t: Throwable) {
+            Logger.e(tag, "Launch-time refresh of $what failed", t)
         }
     }
 
@@ -670,8 +670,12 @@ class SplashActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         stopped = false
-        ToolchainManager(applicationContext).let {
-            pickerAdapter?.setInstalled(it.getInstalledToolchains(), it.installedLabels())
+        try {
+            ToolchainManager(applicationContext).let {
+                pickerAdapter?.setInstalled(it.getInstalledToolchains(), it.installedLabels())
+            }
+        } catch (t: Throwable) {
+            Logger.e(tag, "Toolchain state refresh failed", t)
         }
         // Before the launch held while the user was away: a notice raised meanwhile goes on a
         // dialog now, and the launch then waits for it rather than finishing the screen under it.

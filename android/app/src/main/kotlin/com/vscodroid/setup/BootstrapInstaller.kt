@@ -2,8 +2,10 @@ package com.vscodroid.setup
 
 import android.content.Context
 import android.system.Os
+import com.vscodroid.util.Logger
 import java.io.File
 import java.io.FileInputStream
+import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
@@ -11,6 +13,7 @@ object BootstrapInstaller {
 
     private const val BOOTSTRAP_ASSET = "bootstrap-aarch64.zip"
     private const val MARKER_NAME = "bootstrap.sha256"
+    private const val TAG = "BootstrapInstaller"
 
     fun prefixDir(context: Context): File = File(context.filesDir, "usr")
 
@@ -24,9 +27,9 @@ object BootstrapInstaller {
         val staging = File(context.filesDir, "usr-staging")
         return try {
             installInternal(context, staging)
-        } catch (e: Exception) {
+        } catch (t: Throwable) {
             staging.deleteRecursively()
-            com.vscodroid.util.Logger.w("BootstrapInstaller", "Bootstrap install failed: ${e.message}")
+            Logger.w(TAG, "Bootstrap install failed: ${t.message}")
             false
         }
     }
@@ -35,59 +38,78 @@ object BootstrapInstaller {
         staging.deleteRecursively()
         staging.mkdirs()
         val expectedSha = readExpectedSha(context) ?: return false
-        val zipBytes = context.assets.open(BOOTSTRAP_ASSET).readBytes()
-        if (sha256Hex(zipBytes) != expectedSha) return false
-        val symlinks = mutableListOf<Pair<String, File>>()
-        ZipInputStream(zipBytes.inputStream()).use { zip ->
-            var entry = zip.nextEntry
-            while (entry != null) {
-                val target = File(staging, entry.name)
-                if (entry.name == "SYMLINKS.txt") {
-                    val text = zip.readBytes().decodeToString()
-                    for (line in text.lineSequence()) {
-                        val parts = line.split("←")
-                        if (parts.size == 2) symlinks.add(parts[0] to File(staging, parts[1]))
-                    }
-                } else if (entry.isDirectory) {
-                    target.mkdirs()
-                } else {
-                    target.parentFile?.mkdirs()
-                    target.outputStream().use { out -> zip.copyTo(out) }
-                    if (entry.name.startsWith("bin/") || entry.name.startsWith("libexec")) {
-                        runCatching { Os.chmod(target.absolutePath, 448) }
-                    }
+        val tmpZip = File(context.cacheDir, "bootstrap-download.zip")
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            context.assets.open(BOOTSTRAP_ASSET).use { input ->
+                DigestInputStream(input, digest).use { stream ->
+                    tmpZip.outputStream().use { out -> stream.copyTo(out) }
                 }
-                zip.closeEntry()
-                entry = zip.nextEntry
             }
+            val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
+            if (actualSha != expectedSha) {
+                Logger.w(TAG, "Bootstrap sha256 mismatch: expected $expectedSha got $actualSha")
+                return false
+            }
+            val symlinks = mutableListOf<Pair<String, File>>()
+            ZipInputStream(FileInputStream(tmpZip)).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    val target = File(staging, entry.name)
+                    if (entry.name == "SYMLINKS.txt") {
+                        val text = zip.readBytes().decodeToString()
+                        for (line in text.lineSequence()) {
+                            val parts = line.split("←")
+                            if (parts.size == 2) symlinks.add(parts[0] to File(staging, parts[1]))
+                        }
+                    } else if (entry.isDirectory) {
+                        target.mkdirs()
+                    } else {
+                        target.parentFile?.mkdirs()
+                        target.outputStream().use { out -> zip.copyTo(out) }
+                        if (entry.name.startsWith("bin/") || entry.name.startsWith("libexec")) {
+                            runCatching { Os.chmod(target.absolutePath, 448) }
+                        }
+                    }
+                    zip.closeEntry()
+                    entry = zip.nextEntry
+                }
+            }
+            if (symlinks.isEmpty()) {
+                staging.deleteRecursively()
+                return false
+            }
+            for ((source, dest) in symlinks) {
+                dest.parentFile?.mkdirs()
+                runCatching { Os.symlink(source, dest.absolutePath) }
+            }
+            if (!File(staging, "bin/bash").exists() || !File(staging, "bin/node").exists()) {
+                staging.deleteRecursively()
+                return false
+            }
+            File(staging, MARKER_NAME).writeText(expectedSha)
+            val prefix = prefixDir(context)
+            val oldPrefix = File(context.filesDir, "usr-old")
+            oldPrefix.deleteRecursively()
+            if (prefix.exists()) {
+                prefix.renameTo(oldPrefix)
+            }
+            if (!staging.renameTo(prefix)) {
+                if (oldPrefix.exists()) oldPrefix.renameTo(prefix)
+                staging.deleteRecursively()
+                return false
+            }
+            oldPrefix.deleteRecursively()
+            return true
+        } finally {
+            tmpZip.delete()
         }
-        if (symlinks.isEmpty()) {
-            staging.deleteRecursively()
-            return false
-        }
-        for ((source, dest) in symlinks) {
-            dest.parentFile?.mkdirs()
-            runCatching { Os.symlink(source, dest.absolutePath) }
-        }
-        File(staging, MARKER_NAME).writeText(expectedSha)
-        val prefix = prefixDir(context)
-        prefix.deleteRecursively()
-        if (!staging.renameTo(prefix)) {
-            staging.deleteRecursively()
-            return false
-        }
-        return true
     }
 
     private fun readExpectedSha(context: Context): String? = runCatching {
         context.assets.open("bootstrap.marker").bufferedReader().use { it.readText() }
             .trim().split(" ").firstOrNull()
     }.getOrNull()
-
-    private fun sha256Hex(bytes: ByteArray): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
-        return digest.joinToString("") { "%02x".format(it) }
-    }
 
     fun sha256OfFile(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")

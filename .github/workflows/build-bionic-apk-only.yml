@@ -94,6 +94,19 @@ jobs:
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
           printf '24.18.0\n' > android/app/src/main/jniLibs/arm64-v8a/.libnode-version
 
+      - name: Build shim libraries
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+        run: |
+          CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          OUT=android/app/src/main/jniLibs/arm64-v8a
+          mkdir -p "$OUT"
+          "$CC" -shared -fPIC -o "$OUT/libmove-noreplace.so" termux-build/packages/vscodroid-shims/move-noreplace.c || { echo "ERROR: move-noreplace build failed" >&2; exit 1; }
+          "$CC" -o "$OUT/libclaude-launch.so" termux-build/packages/vscodroid-shims/claude-launch.c -ldl || { echo "ERROR: claude-launch build failed" >&2; exit 1; }
+          "$CC" -shared -fPIC -o "$OUT/libseccomp-shim.so" termux-build/packages/vscodroid-shims/seccomp-shim.c -ldl || { echo "ERROR: seccomp-shim build failed" >&2; exit 1; }
+          "$CC" -o "$OUT/libexec-trampoline.so" scripts/exec-trampoline.c scripts/exec-table-row.c || { echo "ERROR: exec-trampoline build failed" >&2; exit 1; }
+          ls -la "$OUT"
+
       - name: Build native addons
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}

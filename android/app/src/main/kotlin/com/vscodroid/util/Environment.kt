@@ -103,7 +103,6 @@ object Environment {
             "TMUX_TMPDIR" to tmpDir,
             "PATH" to path,
             "LD_LIBRARY_PATH" to "$filesDir/usr/lib",
-            "LD_PRELOAD" to "$filesDir/usr/lib/libtermux-exec-ld-preload.so",
             // What the exec interceptor reads to tell the app's own paths from
             // the system's, once something preloads it (see
             // [getExecPreloadPath]): a terminal, or a program under the data
@@ -333,7 +332,12 @@ object Environment {
             )
             else emptyMap()
 
-        return base + bundleOverrides + toolchainEnv
+        val preload = listOf(
+            "$filesDir/usr/lib/libtermux-exec-ld-preload.so",
+            "$filesDir/usr/lib/libtermux-exec.so",
+        ).firstOrNull { File(it).isFile }
+        val preloadEnv = preload?.let { mapOf("LD_PRELOAD" to it) } ?: emptyMap()
+        return base + bundleOverrides + preloadEnv + toolchainEnv
     }
 
     private fun getToolchainEnvironment(context: Context): MutableMap<String, String> {

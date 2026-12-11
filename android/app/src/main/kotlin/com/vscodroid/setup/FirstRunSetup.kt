@@ -656,11 +656,15 @@ class FirstRunSetup(
             // counter above was written to stop.
             val toolsMessage = context.getString(R.string.setup_step_tools)
             reportProgress(toolsMessage, USR_PROGRESS_START)
-            val usrExtracted = extractAssetDir(
-                "usr",
-                "usr",
-                byteProgress(toolsMessage, USR_PROGRESS_START, USR_PROGRESS_END, bundledUsrBytes),
-            )
+            val usrExtracted = if (BootstrapInstaller.isInstalled(context)) {
+                true
+            } else {
+                extractAssetDir(
+                    "usr",
+                    "usr",
+                    byteProgress(toolsMessage, USR_PROGRESS_START, USR_PROGRESS_END, bundledUsrBytes),
+                )
+            }
             if (!usrExtracted) incomplete += "usr" to toolsMessage
 
             if (incomplete.isNotEmpty()) {
