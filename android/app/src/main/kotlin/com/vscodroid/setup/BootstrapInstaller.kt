@@ -144,6 +144,22 @@ object BootstrapInstaller {
         ownList.parentFile?.mkdirs()
         ownList.writeText("deb https://oversonv.github.io/vscodroid-bionic-build/ vscodroid main\n")
         File(staging, "etc/apt/apt.conf.d").mkdirs()
+        val pkgScript = File(staging, "bin/pkg")
+        if (pkgScript.exists()) {
+            val pkgText = pkgScript.readText()
+            if ("TERMUX_PKG_NO_MIRROR_SELECT" !in pkgText) {
+                val lines = pkgText.split("\n").toMutableList()
+                val insertAt = if (lines.isNotEmpty() && lines[0].startsWith("#!")) 1 else 0
+                lines.add(insertAt, "export TERMUX_PKG_NO_MIRROR_SELECT=1")
+                pkgScript.writeText(lines.joinToString("\n"))
+            }
+        }
+        val repoKeyAsset = runCatching { context.assets.open("repo-key.gpg").readBytes() }.getOrNull()
+        if (repoKeyAsset != null) {
+            val keyringDir = File(staging, "etc/apt/trusted.gpg.d")
+            keyringDir.mkdirs()
+            File(keyringDir, "vscodroid.gpg").writeBytes(repoKeyAsset)
+        }
         for (path in listOf("lib/apt/methods", "lib/apt")) {
             val dir = File(staging, path)
             if (!dir.exists()) continue
