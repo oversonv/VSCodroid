@@ -19,7 +19,10 @@ object BootstrapInstaller {
 
     fun isInstalled(context: Context): Boolean {
         val prefix = prefixDir(context)
-        return File(prefix, "bin/bash").exists() && File(prefix, MARKER_NAME).exists()
+        if (!File(prefix, "bin/bash").exists() || !File(prefix, MARKER_NAME).exists()) return false
+        val pkg = File(prefix, "bin/pkg")
+        if (!pkg.exists()) return false
+        return runCatching { !pkg.readText().contains("/data/data/com.termux") }.getOrDefault(false)
     }
 
     fun installIfNeeded(context: Context): Boolean {
@@ -87,6 +90,7 @@ object BootstrapInstaller {
                 staging.deleteRecursively()
                 return false
             }
+            fixHardcodedPrefix(staging, context)
             File(staging, MARKER_NAME).writeText(expectedSha)
             val prefix = prefixDir(context)
             val oldPrefix = File(context.filesDir, "usr-old")
@@ -104,6 +108,31 @@ object BootstrapInstaller {
         } finally {
             tmpZip.delete()
         }
+    }
+
+    private fun fixHardcodedPrefix(staging: File, context: Context) {
+        val oldPrefix = "/data/data/com.termux"
+        var fixed = 0
+        for (dirName in listOf("bin", "libexec", "etc")) {
+            val dir = File(staging, dirName)
+            if (!dir.exists()) continue
+            dir.walkTopDown().forEach { file ->
+                if (!file.isFile || file.length() > 2_000_000L) return@forEach
+                val bytes = file.readBytes()
+                if (bytes.size >= 4 && bytes[0] == 0x7f.toByte() && bytes[1] == 'E'.code.toByte()) return@forEach
+                val text = bytes.decodeToString()
+                if (oldPrefix in text) {
+                    file.writeText(text.replace(oldPrefix, "/data/data/${context.packageName}"))
+                    fixed++
+                }
+            }
+        }
+        val sourcesList = File(staging, "etc/apt/sources.list")
+        if (sourcesList.exists()) sourcesList.writeText("")
+        val ownList = File(staging, "etc/apt/sources.list.d/vscodroid.list")
+        ownList.parentFile?.mkdirs()
+        ownList.writeText("deb https://oversonv.github.io/VSCodroid/ vscodroid main\n")
+        Logger.i(TAG, "Rewrote hardcoded com.termux prefix in $fixed text files")
     }
 
     private fun readExpectedSha(context: Context): String? = runCatching {
