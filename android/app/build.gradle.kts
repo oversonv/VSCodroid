@@ -164,7 +164,7 @@ android {
         applicationId = "com.vscodroid.bionic"
         minSdk = 26
 targetSdk = 28
-        versionCode = 26
+        versionCode = 27
         versionName = "1.13.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

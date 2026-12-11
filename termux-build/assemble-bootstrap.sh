@@ -23,7 +23,7 @@ for probe in bash pkg apt dpkg node; do
   fi
 done
 mkdir -p "$BOOTSTRAP_ROOT/etc/apt/sources.list.d"
-printf 'deb https://oversonv.github.io/VSCodroid/ vscodroid main\n' > "$BOOTSTRAP_ROOT/etc/apt/sources.list.d/vscodroid.list" || { echo "ERROR: failed to write sources.list.d/vscodroid.list" >&2; exit 1; }
+printf 'deb https://oversonv.github.io/vscodroid-bionic-build/ vscodroid main\n' > "$BOOTSTRAP_ROOT/etc/apt/sources.list.d/vscodroid.list" || { echo "ERROR: failed to write sources.list.d/vscodroid.list" >&2; exit 1; }
 rm -f "$BOOTSTRAP_ROOT/SYMLINKS.txt"
 find "$BOOTSTRAP_ROOT" -type l -print0 | while IFS= read -r -d '' link; do
   rel="${link#"$BOOTSTRAP_ROOT"/}"

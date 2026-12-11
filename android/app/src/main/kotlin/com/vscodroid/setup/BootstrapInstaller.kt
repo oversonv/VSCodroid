@@ -26,7 +26,14 @@ object BootstrapInstaller {
     }
 
     fun installIfNeeded(context: Context): Boolean {
-        if (isInstalled(context)) return true
+        if (isInstalled(context)) {
+            try {
+                fixHardcodedPrefix(prefixDir(context), context)
+            } catch (t: Throwable) {
+                Logger.w(TAG, "Prefix fixup on installed tree failed: ${t.message}")
+            }
+            return true
+        }
         val staging = File(context.filesDir, "usr-staging")
         return try {
             installInternal(context, staging)
@@ -70,7 +77,10 @@ object BootstrapInstaller {
                     } else {
                         target.parentFile?.mkdirs()
                         target.outputStream().use { out -> zip.copyTo(out) }
-                        if (entry.name.startsWith("bin/") || entry.name.startsWith("libexec")) {
+                        if (entry.name.startsWith("bin/") || entry.name.startsWith("libexec") ||
+                            entry.name.startsWith("lib/apt/methods/") || entry.name.startsWith("lib/apt/apt-helper") ||
+                            entry.name.startsWith("opt/")
+                        ) {
                             runCatching { Os.chmod(target.absolutePath, 448) }
                         }
                     }
@@ -128,10 +138,19 @@ object BootstrapInstaller {
             }
         }
         val sourcesList = File(staging, "etc/apt/sources.list")
-        if (sourcesList.exists()) sourcesList.writeText("")
+        sourcesList.parentFile?.mkdirs()
+        sourcesList.writeText("deb https://oversonv.github.io/vscodroid-bionic-build/ vscodroid main\n")
         val ownList = File(staging, "etc/apt/sources.list.d/vscodroid.list")
         ownList.parentFile?.mkdirs()
-        ownList.writeText("deb https://oversonv.github.io/VSCodroid/ vscodroid main\n")
+        ownList.writeText("deb https://oversonv.github.io/vscodroid-bionic-build/ vscodroid main\n")
+        File(staging, "etc/apt/apt.conf.d").mkdirs()
+        for (path in listOf("lib/apt/methods", "lib/apt")) {
+            val dir = File(staging, path)
+            if (!dir.exists()) continue
+            dir.walkTopDown().forEach { file ->
+                if (file.isFile) runCatching { Os.chmod(file.absolutePath, 448) }
+            }
+        }
         Logger.i(TAG, "Rewrote hardcoded com.termux prefix in $fixed text files")
     }
 
